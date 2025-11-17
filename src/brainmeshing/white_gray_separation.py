@@ -6,7 +6,6 @@ import click
 import numpy as np
 import pymeshfix
 import pyvista as pv
-import SVMTK as svmtk
 import tqdm
 from loguru import logger
 
@@ -42,6 +41,8 @@ def main(fs_dir: Path, outputdir: Path, tmpdir: Optional[Path]):
 
 def separate_white_and_gray_surfaces(pial_in, white_in, pial_out, white_out):
     logger.info(f"Separating surfaces {pial_in}, {white_in}")
+    import SVMTK as svmtk
+
     pial = svmtk.Surface(str(pial_in))
     white = svmtk.Surface(str(white_in))
 

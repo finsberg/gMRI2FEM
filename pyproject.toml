@@ -2,12 +2,26 @@
 name = "gmri2fem"
 authors = [{ name = "Jørgen Riseth", email = "jnriseth@gmail.com" }]
 version = "0.2.8"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.10"
 description = "Processing pipeline for glymphatic MRI."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
+  "loguru",
+  "panta-rhei>=0.7.0",
+  "click",
+  "pyvista[all]",
+  "simple-mri>=0.1.6",
+  "scipy~=1.10.1",
+  "scikit-image~=0.21.0",
+  "numpy==1.21.5",
+  "pandas~=2.0.3",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+extra = [
   "loguru",
   "matplotlib",
   "meshio",
@@ -16,14 +30,7 @@ dependencies = [
   "pint",
   "pydicom",
   "pymeshfix",
-  "scikit-image",
-  "scipy",
-  "tqdm",
-  "simple-mri>=0.1.6",
-  "panta-rhei>=0.7.0",
   "click",
-  "vtk",
-  "pyvista[all]",
 ]
 
 [project.scripts]
