@@ -5,11 +5,13 @@ from pathlib import Path
 
 import click
 import numpy as np
-import pydicom
+
 import simple_mri as sm
 
 
 def read_dicom_trigger_times(dicomfile):
+    import pydicom
+
     dcm = pydicom.dcmread(dicomfile)
     all_frame_times = [
         f.CardiacSynchronizationSequence[0].NominalCardiacTriggerDelayTime

@@ -7,7 +7,7 @@ import numpy as np
 import pyvista as pv
 import simple_mri as sm
 import skimage
-import SVMTK as svmtk
+
 from loguru import logger
 from panta_rhei.meshprocessing import mesh2xdmf, xdmf2hdf
 
@@ -96,6 +96,8 @@ def generate_mesh(
     logger.info(
         f"Creating cerebral mesh from {surface_dir} -> {output} with resolution {resolution}"
     )
+    import SVMTK as svmtk
+
     surface_names = [
         "rh_pial_refined",
         "lh_pial_refined",
@@ -164,6 +166,8 @@ def preprocess_pial_surfaces(
     rh_pial_svm.separate_close_vertices()
     rh_pial_svm.separate_narrow_gaps(-abs(gapsize))
     rh_pial_svm = taubin_svmtk(rh_pial_svm, 100, 0.1)
+
+    import SVMTK as svmtk
 
     svmtk.separate_overlapping_surfaces(lh_pial_svm, rh_pial_svm, edge_movement=-1.0)
     svmtk.separate_close_surfaces(lh_pial_svm, rh_pial_svm, edge_movement=-1.0)

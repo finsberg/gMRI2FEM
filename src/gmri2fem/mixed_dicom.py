@@ -6,7 +6,7 @@ from typing import Optional
 import click
 import nibabel
 import numpy as np
-import pydicom
+
 import simple_mri as sm
 from loguru import logger
 
@@ -74,6 +74,8 @@ def dcm2nii_mixed(
 
 
 def extract_mixed_dicom(dcmpath: Path, subvolumes: list[str]):
+    import pydicom
+
     dcm = pydicom.dcmread(dcmpath)
     frames_total = int(dcm.NumberOfFrames)
     frames_per_volume = dcm[0x2001, 0x1018].value  # [Number of Slices MR]
@@ -124,7 +126,7 @@ def extract_mixed_dicom(dcmpath: Path, subvolumes: list[str]):
 
 def extract_single_volume(
     D: np.ndarray,
-    frame_fg: pydicom.Dataset,
+    frame_fg,
 ) -> sm.SimpleMRI:
     # Find scaling values (should potentially be inside scaling loop)
     pixel_value_transform = frame_fg.PixelValueTransformationSequence[0]
@@ -146,7 +148,7 @@ def extract_single_volume(
 
 
 def dicom_standard_affine(
-    frame_fg: pydicom.Dataset,
+    frame_fg,
 ) -> np.ndarray:
     # Get the original data shape
     df = float(frame_fg.PixelMeasuresSequence[0].SpacingBetweenSlices)
@@ -175,7 +177,7 @@ def dicom_standard_affine(
     return M_dcm @ N_order
 
 
-def repetition_time(shared_fg: pydicom.Dataset, frame_fg: pydicom.Dataset) -> float:
+def repetition_time(shared_fg, frame_fg) -> float:
     if hasattr(frame_fg, "MRTimingAndRelatedParametersSequence"):
         return shared_fg.MRTimingAndRelatedParametersSequence[0].RepetitionTime
     elif hasattr(shared_fg, "MRTimingAndRelatedParametersSequence"):

@@ -6,11 +6,10 @@ from typing import Literal, Optional
 
 import dolfin as df
 import numpy as np
-import pymeshfix
+
 import pyvista as pv
 import simple_mri as sm
 import skimage
-import SVMTK as svmtk
 from loguru import logger
 from scipy.spatial import KDTree
 
@@ -66,7 +65,7 @@ def expand_subdomain_string(smap_string: str) -> list[str]:
         ) + expand_subdomain_string(replace_at_index(smap_string, idx, "1"))
 
 
-def subdomain_mapper(smap: svmtk.SubdomainMap, smap_string: str, tag: int):
+def subdomain_mapper(smap, smap_string: str, tag: int):
     for s in expand_subdomain_string(smap_string):
         smap.add(s, tag)
     return smap
@@ -194,6 +193,8 @@ def repair_triangulation(mesh):
         v, f = mesh.points, mesh.faces.reshape((-1, 4))[:, 1:]
     else:
         v, f = mesh.points, mesh.cells.reshape((-1, 4))[:, 1:]
+    import pymeshfix
+
     meshfix = pymeshfix.MeshFix(v, f)
     meshfix.repair()
 
@@ -230,9 +231,9 @@ def taubin_smooth(svm_surface, taubin_iter, taubin_pass_band):
     return pyvista2svmtk(pv_surface)
 
 
-def pyvista2svmtk(
-    pv_grid: pv.DataObject, suffix: Optional[str] = None
-) -> svmtk.Surface:
+def pyvista2svmtk(pv_grid: pv.DataObject, suffix: Optional[str] = None):
+    import SVMTK as svmtk
+
     ft = ".stl" if suffix is None else suffix
     with tempfile.TemporaryDirectory() as tmp_path:
         tmpfile = Path(tmp_path) / f"tmpsurf{ft}"
@@ -248,9 +249,7 @@ def pyvista2svmtk(
     return svmtk_grid
 
 
-def svmtk2pyvista(
-    svmtk_surface: svmtk.Surface, suffix: Optional[str] = None
-) -> pv.DataObject:
+def svmtk2pyvista(svmtk_surface, suffix: Optional[str] = None) -> pv.DataObject:
     ft = ".stl" if suffix is None else suffix
     with tempfile.TemporaryDirectory() as tmp_path:
         tmpfile = Path(tmp_path) / f"tmpsurf{ft}"
